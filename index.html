@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f2942" />
+  <title>GC AGT MT — समूह केंद्र अगरतला (CRPF)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .crpf-gradient {
+      background: linear-gradient(135deg, #0b2239 0%, #163d66 60%, #1e4e79 100%);
+    }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+    }
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 select-none">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed top-3 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-md space-y-2 pointer-events-none"></div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="min-h-screen crpf-gradient flex flex-col justify-center items-center p-4 text-white">
+    <div class="w-full max-w-md bg-white text-slate-900 rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="crpf-gradient p-6 text-center text-white relative">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-amber-400/20 border-2 border-amber-400 flex items-center justify-center shadow-lg">
+          <span class="text-2xl font-extrabold text-amber-300">CRPF</span>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-wide">GC AGT MT</h1>
+        <p class="text-xs text-sky-200 mt-1 font-semibold">मोटर ट्रांसपोर्ट प्लाटून • समूह केंद्र अगरतला (त्रिपुरा)</p>
+        <div class="mt-2 inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/40 px-3 py-0.5 rounded-full text-[11px] text-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Real-Time Live Sync Active
+        </div>
+      </div>
+
+      <form id="login-form" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">बल संख्या (Force Number)</label>
+          <input type="text" id="login-force" required placeholder="उदा. 165060166"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-800 focus:border-blue-800 outline-none font-bold text-slate-800" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">पासवर्ड (Password)</label>
+          <input type="password" id="login-pass" required placeholder="Mt@ForceNo"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-800 focus:border-blue-800 outline-none font-bold text-slate-800" />
+        </div>
+        <div id="login-error" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 p-2.5 rounded-xl"></div>
+        <button type="submit"
+          class="w-full py-3.5 rounded-xl crpf-gradient text-white font-extrabold text-sm tracking-wide shadow-lg active:scale-[0.99] transition">
+          लॉगिन करें (LOGIN)
+        </button>
+
+        <div class="pt-3 border-t border-slate-100">
+          <p class="text-[11px] text-slate-500 font-semibold mb-2 text-center">त्वरित लॉगिन (Quick Access):</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="quickLogin('165060166')"
+              class="p-2 rounded-xl bg-amber-50 border border-amber-300 text-left hover:bg-amber-100 transition">
+              <div class="text-[10px] font-extrabold text-amber-800">ADMIN ACCESS</div>
+              <div class="text-xs font-bold text-slate-800 truncate">CT/DVR VIKASH DUBEY</div>
+              <div class="text-[10px] text-slate-500">165060166</div>
+            </button>
+            <button type="button" onclick="quickLogin('911262278')"
+              class="p-2 rounded-xl bg-slate-50 border border-slate-200 text-left hover:bg-slate-100 transition">
+              <div class="text-[10px] font-extrabold text-blue-800">MT/HC STAFF</div>
+              <div class="text-xs font-bold text-slate-800 truncate">HC/DVR DEBASHISH DEB</div>
+              <div class="text-[10px] text-slate-500">911262278</div>
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-400 text-center mt-2">सभी कार्मिकों का डिफ़ॉल्ट पासवर्ड: <b>Mt@[ForceNo]</b></p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION -->
+  <div id="app-shell" class="hidden max-w-4xl mx-auto">
+    <!-- Top Header -->
+    <header class="crpf-gradient text-white sticky top-0 z-40 shadow-md px-4 py-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-400/60 flex items-center justify-center font-extrabold text-amber-300 text-sm">
+            MT
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-extrabold text-base tracking-wide">GC AGT MT</h1>
+              <span id="role-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-900">ADMIN</span>
+            </div>
+            <p id="current-user-label" class="text-[11px] text-sky-200 font-medium truncate max-w-[200px] sm:max-w-xs"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openNotificationsModal()" class="relative p-2 rounded-xl bg-white/10 hover:bg-white/20 transition" title="Live Alerts">
+            <span class="text-base">🔔</span>
+            <span id="notif-dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500"></span>
+          </button>
+          <button onclick="logout()" class="px-3 py-1.5 rounded-xl bg-red-500/90 hover:bg-red-600 text-xs font-bold transition">
+            लॉगआउट
+          </button>
+        </div>
+      </div>
+
+      <!-- Horizontal Quick Navigation Pills -->
+      <nav class="flex gap-1.5 overflow-x-auto hide-scrollbar mt-3 pt-2 border-t border-white/10 text-xs font-bold">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-pill px-3 py-1.5 rounded-lg bg-white text-slate-900 whitespace-nowrap">📊 डैशबोर्ड</button>
+        <button onclick="switchTab('inout')" data-tab="inout" class="nav-pill px-3 py-1.5 rounded-lg bg-white/10 text-white whitespace-nowrap">🚘 वाहन IN/OUT</button>
+        <button onclick="switchTab('duty')" data-tab="duty" class="nav-pill px-3 py-1.5 rounded-lg bg-white/10 text-white whitespace-nowrap">🛡️ गार्ड व MT ड्यूटी</button>
+        <button onclick="switchTab('vehicles')" data-tab="vehicles" class="nav-pill px-3 py-1.5 rounded-lg bg-white/10 text-white whitespace-nowrap">🚛 सभी वाहन (42)</button>
+        <button onclick="switchTab('personnel')" data-tab="personnel" class="nav-pill px-3 py-1.5 rounded-lg bg-white/10 text-white whitespace-nowrap">👮 सभी कार्मिक (49)</button>
+        <button onclick="switchTab('attach')" data-tab="attach" class="nav-pill px-3 py-1.5 rounded-lg bg-white/10 text-white whitespace-nowrap">🔄 अटैचमेंट / लीव</button>
+        <button onclick="switchTab('docs')" data-tab="docs" class="nav-pill px-3 py-1.5 rounded-lg bg-white/10 text-white whitespace-nowrap">📂 दस्तावेज व सेटिंग</button>
+      </nav>
+    </header>
+
+    <!-- CONTENT AREA -->
+    <main class="p-3 sm:p-4 space-y-4">
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-section space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200">
+          <div>
+            <h2 class="font-extrabold text-slate-800 text-sm sm:text-base">समूह केंद्र अगरतला — लाइव MT स्थिति</h2>
+            <p id="live-clock" class="text-xs text-slate-500 font-semibold"></p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="exportSectionPDF('dashboard-export', 'GC_AGT_MT_Dashboard')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold shadow-sm">📄 PDF</button>
+            <button onclick="shareDashboardWhatsApp()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-sm">📲 WhatsApp</button>
+          </div>
+        </div>
+
+        <div id="dashboard-export" class="space-y-4">
+          <!-- Personnel Stats Grid -->
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">👮 कार्मिक नफरी (Personnel Strength)</h3>
+              <span class="text-xs font-extrabold text-blue-900 bg-blue-50 px-2.5 py-0.5 rounded-full" id="stat-total-pers">कुल: 49</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+              <div onclick="filterPersonnelByStatus('Present')" class="cursor-pointer p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div id="stat-pers-present" class="text-xl font-extrabold text-emerald-700">49</div>
+                <div class="text-[11px] font-bold text-emerald-900">हाजिर (Present)</div>
+              </div>
+              <div onclick="filterPersonnelByStatus('Leave')" class="cursor-pointer p-3 rounded-xl bg-amber-50 border border-amber-200">
+                <div id="stat-pers-leave" class="text-xl font-extrabold text-amber-700">0</div>
+                <div class="text-[11px] font-bold text-amber-900">छुट्टी (Leave)</div>
+              </div>
+              <div onclick="filterPersonnelByStatus('Attach Out')" class="cursor-pointer p-3 rounded-xl bg-purple-50 border border-purple-200">
+                <div id="stat-pers-attachout" class="text-xl font-extrabold text-purple-700">0</div>
+                <div class="text-[11px] font-bold text-purple-900">अटैच आउट</div>
+              </div>
+              <div onclick="filterPersonnelByStatus('Attach In')" class="cursor-pointer p-3 rounded-xl bg-sky-50 border border-sky-200">
+                <div id="stat-pers-attachin" class="text-xl font-extrabold text-sky-700">0</div>
+                <div class="text-[11px] font-bold text-sky-900">अटैच इन</div>
+              </div>
+              <div onclick="filterPersonnelByStatus('Course')" class="cursor-pointer p-3 rounded-xl bg-indigo-50 border border-indigo-200 col-span-2 sm:col-span-1">
+                <div id="stat-pers-course" class="text-xl font-extrabold text-indigo-700">0</div>
+                <div class="text-[11px] font-bold text-indigo-900">कोर्स (Course)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vehicle Stats Grid -->
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">🚛 वाहन स्थिति (Fleet Status)</h3>
+              <span class="text-xs font-extrabold text-blue-900 bg-blue-50 px-2.5 py-0.5 rounded-full" id="stat-total-veh">कुल: 42</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+              <div onclick="filterVehiclesByStatus('On Road / IN')" class="cursor-pointer p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div id="stat-veh-in" class="text-xl font-extrabold text-emerald-700">42</div>
+                <div class="text-[11px] font-bold text-emerald-900">ऑन रोड / IN</div>
+              </div>
+              <div onclick="switchTab('inout')" class="cursor-pointer p-3 rounded-xl bg-amber-50 border border-amber-200">
+                <div id="stat-veh-out" class="text-xl font-extrabold text-amber-700">0</div>
+                <div class="text-[11px] font-bold text-amber-900">ड्यूटी पर OUT</div>
+              </div>
+              <div onclick="filterVehiclesByStatus('Off Road')" class="cursor-pointer p-3 rounded-xl bg-rose-50 border border-rose-200">
+                <div id="stat-veh-offroad" class="text-xl font-extrabold text-rose-700">0</div>
+                <div class="text-[11px] font-bold text-rose-900">ऑफ रोड (Off Road)</div>
+              </div>
+              <div onclick="filterVehiclesByStatus('Under CBP')" class="cursor-pointer p-3 rounded-xl bg-orange-50 border border-orange-200">
+                <div id="stat-veh-cbp" class="text-xl font-extrabold text-orange-700">0</div>
+                <div class="text-[11px] font-bold text-orange-900">अंडर CBP</div>
+              </div>
+              <div onclick="filterVehiclesByStatus('Attached')" class="cursor-pointer p-3 rounded-xl bg-purple-50 border border-purple-200 col-span-2 sm:col-span-1">
+                <div id="stat-veh-attach" class="text-xl font-extrabold text-purple-700">0</div>
+                <div class="text-[11px] font-bold text-purple-900">अटैचमेंट (Attach)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Currently OUT Vehicles Quick Monitor -->
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">🚦 वर्तमान में बाहर (OUT) गए वाहन</h3>
+              <button onclick="switchTab('inout')" class="text-xs font-bold text-blue-700 underline">+ नया OUT दर्ज करें</button>
+            </div>
+            <div id="dash-out-list" class="space-y-2 text-xs"></div>
+          </div>
+
+          <!-- Live Updates Feed -->
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2.5">📢 लाइव अपडेट्स एवं नोटिफिकेशन</h3>
+            <div id="dash-feed-list" class="space-y-2 max-h-56 overflow-y-auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: VEHICLE IN / OUT LOGBOOK -->
+      <section id="tab-inout" class="tab-section hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <h2 class="font-extrabold text-slate-800 text-base mb-1">🚘 वाहन IN / OUT रजिस्टर</h2>
+          <p class="text-xs text-slate-500 mb-3">नियम: जो ड्राइवर गाड़ी <b>OUT</b> करेगा, केवल वही ड्राइवर या फिर <b>Admin</b> ही गाड़ी को <b>IN</b> कर सकता है।</p>
+
+          <form id="veh-out-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">वाहन चुनें (Registration No.)</label>
+              <select id="out-veh-select" required class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">चालक (Driver)</label>
+              <select id="out-driver-select" required class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">गंतव्य / ड्यूटी विवरण (Destination/Duty)</label>
+              <input type="text" id="out-purpose" required placeholder="उदा. Agartala Airport / Station Duty"
+                class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">ओपनिंग KM</label>
+                <input type="number" id="out-km" required placeholder="KM"
+                  class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs shadow">
+                  OUT दर्ज करें
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Date-wise Log Filter & Export -->
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-slate-600">दिनांक:</label>
+              <input type="date" id="inout-date-filter" onchange="renderInOutLogs()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold" />
+              <button onclick="document.getElementById('inout-date-filter').value=''; renderInOutLogs();" class="text-xs text-blue-700 font-bold underline">सभी</button>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="exportSectionPDF('inout-export-area', 'GC_AGT_MT_Vehicle_InOut')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">📄 PDF</button>
+              <button onclick="shareInOutWhatsApp()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">📲 WhatsApp</button>
+            </div>
+          </div>
+
+          <div id="inout-export-area" class="overflow-x-auto">
+            <div class="mb-2 text-center border-b pb-2">
+              <div class="font-extrabold text-sm text-slate-900">VEHICLE IN / OUT MOVEMENT REGISTER — MT PLATOON GC CRPF AGARTALA</div>
+              <div id="inout-report-subtitle" class="text-[11px] text-slate-500 font-semibold"></div>
+            </div>
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-800 text-white">
+                  <th class="p-2 border">वाहन नं.</th>
+                  <th class="p-2 border">चालक</th>
+                  <th class="p-2 border">ड्यूटी / स्थान</th>
+                  <th class="p-2 border">OUT समय / KM</th>
+                  <th class="p-2 border">IN समय / KM</th>
+                  <th class="p-2 border no-print">कार्यवाही</th>
+                </tr>
+              </thead>
+              <tbody id="inout-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: GUARD & MT PARK DUTY ROSTER -->
+      <section id="tab-duty" class="tab-section hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-extrabold text-slate-800 text-base">🛡️ पेट्रोल पंप गार्ड एवं MT पार्क ड्यूटी रोस्टर</h2>
+              <p class="text-xs text-slate-500">हवलदार एवं सिपाही में से ड्यूटी लगाने का अधिकार Admin को है।</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="exportSectionPDF('duty-sheet-export', 'GC_AGT_MT_Guard_Duty')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">📄 PDF</button>
+              <button onclick="shareDutyWhatsApp()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">📲 WhatsApp</button>
+            </div>
+          </div>
+
+          <!-- Date Selector for Roster -->
+          <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <label class="text-xs font-bold text-slate-700">ड्यूटी दिनांक चुनें:</label>
+            <input type="date" id="duty-date-picker" onchange="loadDutyForDate()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white" />
+            <button id="btn-edit-duty" onclick="toggleDutyEditor()" class="admin-only hidden ml-auto px-3 py-1.5 rounded-xl bg-blue-800 text-white text-xs font-bold">
+              ✏️ ड्यूटी एडिट / लगाएं
+            </button>
+          </div>
+
+          <!-- Admin Duty Assignment Form -->
+          <form id="duty-editor-form" class="hidden space-y-3 bg-amber-50/70 p-3.5 rounded-xl border border-amber-300">
+            <div class="font-extrabold text-xs text-amber-900 uppercase">Admin ड्यूटी असाइनमेंट (HC/DVR एवं CT/DVR चयन)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label class="font-bold block mb-1">1. Guard Commander (HC/DVR)</label>
+                <select id="duty-gc" class="w-full p-2 rounded-lg border bg-white font-semibold"></select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">2. Sentry I (CT/DVR)</label>
+                <select id="duty-s1" class="w-full p-2 rounded-lg border bg-white font-semibold"></select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">3. Sentry II (CT/DVR)</label>
+                <select id="duty-s2" class="w-full p-2 rounded-lg border bg-white font-semibold"></select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">4. Sentry III (CT/DVR)</label>
+                <select id="duty-s3" class="w-full p-2 rounded-lg border bg-white font-semibold"></select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">5. Sentry IV (CT/DVR)</label>
+                <select id="duty-s4" class="w-full p-2 rounded-lg border bg-white font-semibold"></select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">Guard Time</label>
+                <input type="text" id="duty-guard-time" value="18:00 TO 06:00" class="w-full p-2 rounded-lg border bg-white font-bold" />
+              </div>
+              <div>
+                <label class="font-bold block mb-1">MT Park Duty 1 (HC/DVR - 18:00-20:00)</label>
+                <select id="duty-park1" class="w-full p-2 rounded-lg border bg-white font-semibold"></select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">MT Park Duty 2 (CT/DVR - 20:00-04:00 & 12:00-15:00)</label>
+                <select id="duty-park2" class="w-full p-2 rounded-lg border bg-white font-semibold"></select>
+              </div>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="toggleDutyEditor()" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">रद्द करें</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-extrabold shadow">सेव और लाइव प्रकाशित करें</button>
+            </div>
+          </form>
+
+          <!-- Official CRPF Format Display -->
+          <div id="duty-sheet-export" class="bg-white p-4 rounded-xl border-2 border-slate-800 text-slate-900">
+            <div class="text-center border-b-2 border-slate-800 pb-2 mb-3">
+              <div class="font-extrabold text-sm sm:text-base tracking-wide underline">PETROL PUMP GUARD DUTY GC CRPF ADARINI AGARTALA (TRIPURA WEST)</div>
+              <div id="duty-display-date" class="font-extrabold text-xs mt-1">AS ON DATE: --/--/----</div>
+            </div>
+
+            <table class="w-full border-collapse border border-slate-800 text-xs text-center">
+              <thead>
+                <tr class="bg-slate-100 font-extrabold">
+                  <th class="border border-slate-800 p-1.5">SR NO.</th>
+                  <th class="border border-slate-800 p-1.5">FORCE NO.</th>
+                  <th class="border border-slate-800 p-1.5">RANK</th>
+                  <th class="border border-slate-800 p-1.5">NAME</th>
+                  <th class="border border-slate-800 p-1.5">DUTY</th>
+                </tr>
+              </thead>
+              <tbody id="guard-duty-tbody"></tbody>
+            </table>
+
+            <div id="duty-display-time" class="text-center font-extrabold text-xs my-3 tracking-wider">TIME - 18:00 TO 06:00</div>
+
+            <div class="text-center font-extrabold text-sm underline mb-2">MT PARK DUTY</div>
+            <table class="w-full border-collapse border border-slate-800 text-xs text-center">
+              <thead>
+                <tr class="bg-slate-100 font-extrabold">
+                  <th class="border border-slate-800 p-1.5">SR. NO.</th>
+                  <th class="border border-slate-800 p-1.5">FORCE NO.</th>
+                  <th class="border border-slate-800 p-1.5">RANK</th>
+                  <th class="border border-slate-800 p-1.5">NAME</th>
+                  <th class="border border-slate-800 p-1.5">TIME</th>
+                </tr>
+              </thead>
+              <tbody id="park-duty-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ALL VEHICLES -->
+      <section id="tab-vehicles" class="tab-section hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-extrabold text-slate-800 text-base">🚛 सभी वाहन रजिस्टर (Fleet Directory)</h2>
+            <div class="flex gap-2">
+              <button onclick="openAddVehicleModal()" class="admin-only hidden px-3 py-1.5 rounded-xl bg-blue-800 text-white text-xs font-bold">+ नया वाहन</button>
+              <button onclick="exportSectionPDF('vehicles-export-area', 'GC_AGT_MT_Vehicles')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">📄 PDF</button>
+              <button onclick="shareVehiclesWhatsApp()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">📲 WhatsApp</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" id="veh-search" oninput="renderVehicles()" placeholder="रजिस्ट्रेशन नंबर या गाड़ी का नाम खोजें..."
+              class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+            <select id="veh-status-filter" onchange="renderVehicles()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="ALL">सभी स्थिति (All Status)</option>
+              <option value="On Road / IN">ऑन रोड / IN</option>
+              <option value="OUT">ड्यूटी पर OUT</option>
+              <option value="Off Road">ऑफ रोड (Off Road)</option>
+              <option value="Under CBP">अंडर CBP (Under CBP)</option>
+              <option value="Attached">अटैचमेंट (Attached)</option>
+            </select>
+          </div>
+
+          <div id="vehicles-export-area" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: ALL PERSONNEL (CADRE & FORCE NO. ORDERED) -->
+      <section id="tab-personnel" class="tab-section hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-extrabold text-slate-800 text-base">👮 सभी कार्मिक नॉमिनल रोल</h2>
+              <p class="text-[11px] text-slate-500">क्रम: SO's कैडर → HC/DVR → CT/DVR → वर्कशॉप कैडर (बल संख्या अनुसार)</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="openAddPersonnelModal()" class="admin-only hidden px-3 py-1.5 rounded-xl bg-blue-800 text-white text-xs font-bold">+ नया कार्मिक</button>
+              <button onclick="exportSectionPDF('personnel-export-area', 'GC_AGT_MT_Personnel')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">📄 PDF</button>
+              <button onclick="sharePersonnelWhatsApp()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">📲 WhatsApp</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="pers-search" oninput="renderPersonnel()" placeholder="नाम, बल संख्या या मोबाइल खोजें..."
+              class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+            <select id="pers-cadre-filter" onchange="renderPersonnel()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="ALL">सभी कैडर (क्रमबद्ध)</option>
+              <option value="SO">1. SO's कैडर (INSP/SI/ASI)</option>
+              <option value="HC_DVR">2. ड्राइवर हवलदार (HC/DVR)</option>
+              <option value="CT_DVR">3. सिपाही / चालक (CT/DVR)</option>
+              <option value="WORKSHOP">4. वर्कशॉप कैडर (MMV/PTR)</option>
+            </select>
+            <select id="pers-status-filter" onchange="renderPersonnel()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="ALL">सभी स्थिति (All Status)</option>
+              <option value="Present">हाजिर (Present)</option>
+              <option value="Leave">छुट्टी (Leave)</option>
+              <option value="Attach Out">अटैच आउट (Attach Out)</option>
+              <option value="Attach In">अटैच इन (Attach In)</option>
+              <option value="Course">कोर्स (Course)</option>
+            </select>
+          </div>
+
+          <div id="personnel-export-area" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: ATTACHMENT / LEAVE / COURSE MANAGEMENT -->
+      <section id="tab-attach" class="tab-section hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-extrabold text-slate-800 text-base">🔄 अटैचमेंट, लीव व कोर्स स्टेटस</h2>
+            <button onclick="exportSectionPDF('attach-export-area', 'GC_AGT_MT_Attachment_Report')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">📄 PDF</button>
+          </div>
+          <p class="text-xs text-slate-500">GC अगरतला से अन्य कार्यालय में अटैच या अन्य कार्यालय से GC अगरतला में अटैच कार्मिकों व वाहनों का विवरण।</p>
+
+          <div id="attach-export-area" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+              <h3 class="font-extrabold text-xs text-blue-900 uppercase mb-2">👮 कार्मिक (Leave / Attach In / Attach Out / Course)</h3>
+              <div id="attach-pers-list" class="space-y-2 text-xs"></div>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+              <h3 class="font-extrabold text-xs text-amber-900 uppercase mb-2">🚛 वाहन (Off Road / Under CBP / Attached)</h3>
+              <div id="attach-veh-list" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: DOCUMENTS & ADMIN SETTINGS -->
+      <section id="tab-docs" class="tab-section hidden space-y-4">
+        <!-- Upload Document / Order (Admin) -->
+        <div class="admin-only hidden bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <h2 class="font-extrabold text-slate-800 text-base">📤 दस्तावेज / आदेश अपलोड (Admin)</h2>
+          <form id="doc-upload-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <input type="text" id="doc-title" required placeholder="दस्तावेज का शीर्षक (उदा. Monthly Inspection Order)"
+              class="p-2.5 rounded-xl border border-slate-300 font-semibold" />
+            <input type="file" id="doc-file" accept="image/*,.pdf" required
+              class="p-2 rounded-xl border border-slate-300 bg-slate-50 font-semibold" />
+            <button type="submit" class="py-2.5 rounded-xl bg-blue-800 text-white font-extrabold">अपलोड व लाइव शेयर करें</button>
+          </form>
+        </div>
+
+        <!-- Stored Documents List -->
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <h2 class="font-extrabold text-slate-800 text-base">📂 विभागीय दस्तावेज व आदेश भंडार</h2>
+          <div id="docs-list" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Password Reset & Admin Transfer -->
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <h2 class="font-extrabold text-slate-800 text-base">🔐 पासवर्ड एवं एडमिन नियंत्रण</h2>
+
+          <!-- Change Own Password -->
+          <form id="self-pass-form" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2 text-xs">
+            <div class="font-bold text-slate-700">अपना पासवर्ड बदलें:</div>
+            <div class="flex gap-2">
+              <input type="text" id="self-new-pass" required placeholder="नया पासवर्ड लिखें" class="flex-1 p-2 rounded-lg border bg-white font-bold" />
+              <button type="submit" class="px-4 py-2 rounded-lg bg-slate-800 text-white font-bold">अपडेट</button>
+            </div>
+          </form>
+
+          <!-- Admin Only Controls -->
+          <div class="admin-only hidden space-y-4 pt-2 border-t border-slate-200">
+            <form id="admin-reset-pass-form" class="bg-amber-50 p-3 rounded-xl border border-amber-200 space-y-2 text-xs">
+              <div class="font-extrabold text-amber-900">किसी भी कार्मिक का पासवर्ड रीसेट करें (Admin):</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <select id="reset-pers-select" class="p-2 rounded-lg border bg-white font-bold"></select>
+                <input type="text" id="reset-new-pass" required placeholder="नया पासवर्ड" class="p-2 rounded-lg border bg-white font-bold" />
+                <button type="submit" class="py-2 rounded-lg bg-amber-700 text-white font-extrabold">पासवर्ड रीसेट करें</button>
+              </div>
+            </form>
+
+            <form id="transfer-admin-form" class="bg-rose-50 p-3 rounded-xl border border-rose-200 space-y-2 text-xs">
+              <div class="font-extrabold text-rose-900">⚠️ एडमिन अधिकार ट्रांसफर करें (Transfer Admin ID):</div>
+              <p class="text-[11px] text-rose-700">चयनित कार्मिक को नया Admin बनाया जाएगा।</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select id="transfer-admin-select" class="p-2 rounded-lg border bg-white font-bold"></select>
+                <button type="submit" class="py-2 rounded-lg bg-rose-700 text-white font-extrabold">Admin अधिकार ट्रांसफर करें</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- UNIVERSAL DETAIL / EDIT MODAL -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="crpf-gradient text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="modal-title" class="font-extrabold text-sm">विवरण</h3>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div id="modal-body" class="p-4 overflow-y-auto space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CADRE & FORCE NUMBER SORTING ENGINE (SO's -> HC/DVR -> CT/DVR -> Workshop)
+    // =========================================================================
+    function getCadreWeight(rank) {
+      const r = (rank || '').toUpperCase().trim();
+      if (r.startsWith('INSP')) return 1;
+      if (r.startsWith('SI')) return 2;
+      if (r.startsWith('ASI')) return 3;
+      if (r === 'HC/DVR') return 4;
+      if (r === 'CT/DVR') return 5;
+      if (r === 'HC/MMV') return 6;
+      if (r === 'CT/MMV') return 7;
+      if (r === 'CT/PTR') return 8;
+      return 9;
+    }
+
+    function getCadreGroup(rank) {
+      const w = getCadreWeight(rank);
+      if (w <= 3) return 'SO';
+      if (w === 4) return 'HC_DVR';
+      if (w === 5) return 'CT_DVR';
+      return 'WORKSHOP';
+    }
+
+    function sortPersonnelList(list) {
+      return [...list].sort((a, b) => {
+        const wa = getCadreWeight(a.rank);
+        const wb = getCadreWeight(b.rank);
+        if (wa !== wb) return wa - wb;
+        return String(a.forceNo).localeCompare(String(b.forceNo), undefined, { numeric: true });
+      });
+    }
+
+    // =========================================================================
+    // 2. PRE-LOADED COMPLETE GC AGARTALA MT DATA (49 PERSONNEL & 42 VEHICLES)
+    // =========================================================================
+    const INITIAL_PERSONNEL = sortPersonnelList([
+      // SO's Cadre
+      { forceNo: '900440064', rank: 'INSP/MT', name: 'MD. MOKTAR HUSSAIN', mobile: '9911439132', licenseNo: 'TR-01-199200412', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '900991221', rank: 'SI/MM', name: 'EDLAPALLI HARINATH', mobile: '7889915950', licenseNo: 'AP-05-199300881', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '923050413', rank: 'ASI/MT', name: 'HIT LAL PANDIT', mobile: '6005871431', licenseNo: 'BR-01-199401209', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+
+      // HC/DVR Cadre
+      { forceNo: '911262278', rank: 'HC/DVR', name: 'DEBASHISH DEB', mobile: '9954250964', licenseNo: 'TR-01-199500321', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '913133824', rank: 'HC/DVR', name: 'R. MADESWARAN', mobile: '6006461611', licenseNo: 'TN-29-199500714', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '940760076', rank: 'HC/DVR', name: 'SURESH KUMAR', mobile: '9555044278', licenseNo: 'HR-12-199600541', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '941342109', rank: 'HC/DVR', name: 'MANI RAM CHETTRI', mobile: '8787564820', licenseNo: 'AS-01-199600982', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '941352061', rank: 'HC/DVR', name: 'JOHN JUSTIN', mobile: '9944653058', licenseNo: 'TN-74-199600215', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '943292662', rank: 'HC/DVR', name: 'M. BALA SUBRAMANIAN', mobile: '7847032096', licenseNo: 'TN-58-199601104', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '951270048', rank: 'HC/DVR', name: 'MANIKANTAN S.', mobile: '6009143112', licenseNo: 'KL-01-199700633', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '951431024', rank: 'HC/DVR', name: 'RAKESH KUMAR', mobile: '7780955823', licenseNo: 'JK-02-199700849', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '971240795', rank: 'HC/DVR', name: 'NIPEN HAJARIKA', mobile: '8638181314', licenseNo: 'AS-03-199900411', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '981231361', rank: 'HC/DVR', name: 'SHANKAR BISWAS', mobile: '7583992113', licenseNo: 'WB-24-200000192', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '981241197', rank: 'HC/DVR', name: 'RAJEEV SHARMA', mobile: '8459824082', licenseNo: 'HP-14-200000508', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '991161115', rank: 'HC/DVR', name: 'R. RAMESH', mobile: '8946043679', licenseNo: 'TN-37-200100774', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '991241742', rank: 'HC/DVR', name: 'SUJIT KUMAR CHOUDHURI', mobile: '7005052327', licenseNo: 'TR-01-200100329', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '005103742', rank: 'HC/DVR', name: 'KUSHAL NANDAN', mobile: '8837360651', licenseNo: 'BR-06-200200615', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '005132199', rank: 'HC/DVR', name: 'SUBIR NATH', mobile: '6005393358', licenseNo: 'TR-02-200200488', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '015122276', rank: 'HC/DVR', name: 'PRAJAPATI HARISH KUMAR', mobile: '8401464056', licenseNo: 'GJ-01-200300912', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '015261543', rank: 'HC/DVR', name: 'SUNIL KUMAR', mobile: '9149990669', licenseNo: 'UP-32-200300534', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '025260477', rank: 'HC/DVR', name: 'SANDEEP KUMAR', mobile: '7505246363', licenseNo: 'UK-07-200400287', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '035071624', rank: 'HC/DVR', name: 'PUSHP SHARMA', mobile: '9149654815', licenseNo: 'JK-02-200500641', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '055132182', rank: 'HC/DVR', name: 'RAJEEV RANJAN', mobile: '6005921614', licenseNo: 'BR-01-200700823', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+
+      // CT/DVR Cadre
+      { forceNo: '031465834', rank: 'CT/DVR', name: 'RIZWAN AHAMAD KHAN', mobile: '7017786859', licenseNo: 'UP-25-200600419', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '045022839', rank: 'CT/DVR', name: 'RAM KUMAR', mobile: '8077418326', licenseNo: 'UP-14-200700752', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '085250359', rank: 'CT/DVR', name: 'KAMAL KUMAR', mobile: '8222091425', licenseNo: 'HR-05-201000381', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '125002666', rank: 'CT/DVR', name: 'MAHAVEER SINGH KALWANIYAN', mobile: '9887129596', licenseNo: 'RJ-14-201400926', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '125350263', rank: 'CT/DVR', name: 'MANOJ KUMAR RAY', mobile: '9823468880', licenseNo: 'MH-12-201400614', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '135175564', rank: 'CT/DVR', name: 'NITESH KUMAR SINGH', mobile: '9430127325', licenseNo: 'BR-01-201500478', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '135352802', rank: 'CT/DVR', name: 'UPENDRA DEBNATH', mobile: '7002067665', licenseNo: 'TR-01-201500833', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '155090312', rank: 'CT/DVR', name: 'RAJKUMAR TIWARI', mobile: '7217631157', licenseNo: 'MP-07-201700295', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '155350367', rank: 'CT/DVR', name: 'BHUSAN DAS', mobile: '6009456306', licenseNo: 'AS-01-201700512', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '165060166', rank: 'CT/DVR', name: 'VIKASH DUBEY', mobile: '9149753674', licenseNo: 'MP-06-201600166', status: 'Present', attachOffice: '', photo: '', role: 'ADMIN' },
+      { forceNo: '175091091', rank: 'CT/DVR', name: 'ABDUL SAHID', mobile: '9864501923', licenseNo: 'AS-01-201900341', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '175091108', rank: 'CT/DVR', name: 'N. MANIMOHAN SINGH', mobile: '9959290638', licenseNo: 'MN-01-201900718', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '175170105', rank: 'CT/DVR', name: 'SANGEET GIRI', mobile: '8887560074', licenseNo: 'UP-65-201900492', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '175170275', rank: 'CT/DVR', name: 'RITESH KUMAR PANDEY', mobile: '8877755556', licenseNo: 'BR-03-201900816', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '175219115', rank: 'CT/DVR', name: 'RAMESH JAMBHALE', mobile: '6006258448', licenseNo: 'MH-20-201900264', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '175275977', rank: 'CT/DVR', name: 'SUDALA PRAVEEN', mobile: '9550622631', licenseNo: 'TS-09-201900573', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '175318309', rank: 'CT/DVR', name: 'BINOY MALICK', mobile: '7679207710', licenseNo: 'WB-16-201900689', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '175320249', rank: 'CT/DVR', name: 'MUKESH RAM', mobile: '7999851490', licenseNo: 'CG-04-201900937', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '175370657', rank: 'CT/DVR', name: 'ANUJ GAUTAM', mobile: '8954832390', licenseNo: 'UP-80-201900148', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '175376407', rank: 'CT/DVR', name: 'ATUL KUMAR', mobile: '6394818493', licenseNo: 'UP-78-201900395', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '175377413', rank: 'CT/DVR', name: 'AJEET SINGH', mobile: '9568783642', licenseNo: 'UP-81-201900621', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+
+      // Workshop Cadre (Last)
+      { forceNo: '085120542', rank: 'HC/MMV', name: 'SHIV NANDAN DAS', mobile: '9852205010', licenseNo: 'BR-01-201000442', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '105081179', rank: 'HC/MMV', name: 'SANJEET KUMAR', mobile: '8102448327', licenseNo: 'BR-02-201200719', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '115176049', rank: 'HC/MMV', name: 'PRAMOD KUMAR PATEL', mobile: '9517259769', licenseNo: 'UP-70-201300583', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '175091064', rank: 'CT/MMV', name: 'JYOTIRMOY SAHARIYA', mobile: '7006457718', licenseNo: 'AS-01-201900415', status: 'Present', attachOffice: '', photo: '', role: 'USER' },
+      { forceNo: '115094667', rank: 'CT/PTR', name: 'MD. ROKIBUL ISLAM', mobile: '7002779898', licenseNo: 'AS-01-201300829', status: 'Present', attachOffice: '', photo: '', role: 'USER' }
+    ]);
+
+    const INITIAL_VEHICLES = [
+      { regNo: 'AS01 FH 5372', type: 'TATA SAFARI', year: '2022', km: 48210, status: 'On Road / IN', attachOffice: '', remarks: 'Staff Car' },
+      { regNo: 'AS01 EG 8169', type: 'M/SCORPIO', year: '2019', km: 76540, status: 'On Road / IN', attachOffice: '', remarks: 'Commandant Duty' },
+      { regNo: 'AS01 GL 5719', type: 'M/BOLERO NEO', year: '2025', km: 12450, status: 'On Road / IN', attachOffice: '', remarks: 'New Fleet' },
+      { regNo: 'AS01 BS 1818', type: 'M/SWIFT DEZIRE', year: '2015', km: 112300, status: 'On Road / IN', attachOffice: '', remarks: 'Pool Car' },
+      { regNo: 'TR01 G 1154', type: 'EICHER', year: '2017', km: 89400, status: 'On Road / IN', attachOffice: '', remarks: 'Load Carrier' },
+      { regNo: 'TR01 G 1155', type: 'EICHER', year: '2017', km: 91200, status: 'On Road / IN', attachOffice: '', remarks: 'Load Carrier' },
+      { regNo: 'AS01 RC 9843', type: 'TATA STAR BUS', year: '2024', km: 24100, status: 'On Road / IN', attachOffice: '', remarks: 'Troop Carrier' },
+      { regNo: 'AS01 NC 2289', type: 'TRACTOR', year: '2021', km: 15800, status: 'On Road / IN', attachOffice: '', remarks: 'Campus Maint.' },
+      { regNo: 'AS01 TU 6358', type: 'RECOVERY', year: '2023', km: 19300, status: 'On Road / IN', attachOffice: '', remarks: 'MT Recovery' },
+      { regNo: 'AS01 JC 4423', type: 'TATA 407', year: '2017', km: 84500, status: 'On Road / IN', attachOffice: '', remarks: 'Ration / Store' },
+      { regNo: 'AS01 RC 5206', type: 'TATA WATER TRUCK', year: '2015', km: 67200, status: 'On Road / IN', attachOffice: '', remarks: 'Water Supply' },
+      { regNo: 'UP70 AG 3863', type: 'JETTING MACHINE', year: '2019', km: 22100, status: 'On Road / IN', attachOffice: '', remarks: 'Sanitation' },
+      { regNo: 'AS01 DC 4000', type: 'TATA BUS', year: '2011', km: 145600, status: 'On Road / IN', attachOffice: '', remarks: 'School / Duty Bus' },
+      { regNo: 'AS01 DC 3020', type: 'TATA BUS', year: '2011', km: 151200, status: 'On Road / IN', attachOffice: '', remarks: 'Duty Bus' },
+      { regNo: 'TR01 JC 4424', type: 'SML P/VAN', year: '2016', km: 73400, status: 'On Road / IN', attachOffice: '', remarks: 'Prison / Escort Van' },
+      { regNo: 'UP70 AG 3879', type: 'GARBAGE', year: '2019', km: 34900, status: 'On Road / IN', attachOffice: '', remarks: 'Camp Hygiene' },
+      { regNo: 'AS01 TC 0183', type: 'TATA TRUCK', year: '2025', km: 9800, status: 'On Road / IN', attachOffice: '', remarks: 'Heavy Duty' },
+      { regNo: 'AS01 DD 5605', type: 'AMBULANCE', year: '2011', km: 98700, status: 'On Road / IN', attachOffice: '', remarks: 'Composite Hospital' },
+      { regNo: 'AS01 FR 1039', type: 'M/C HUNTER 350', year: '2023', km: 14200, status: 'On Road / IN', attachOffice: '', remarks: 'Dispatch Rider' },
+      { regNo: 'TR01 AC 1665', type: 'SML (4x4)', year: '2017', km: 64300, status: 'On Road / IN', attachOffice: '', remarks: 'Ops Duty' },
+      { regNo: 'TR01 AC 1667', type: 'SML (4x4)', year: '2017', km: 61800, status: 'On Road / IN', attachOffice: '', remarks: 'Ops Duty' },
+      { regNo: 'CG04 MA 3688', type: 'TATA BUS', year: '2024', km: 28900, status: 'On Road / IN', attachOffice: '', remarks: 'Troop Bus' },
+      { regNo: 'AS01 TC 0197', type: 'TATA STAR BUS', year: '2025', km: 11200, status: 'On Road / IN', attachOffice: '', remarks: 'New Bus' },
+      { regNo: 'AS01 KC 5200', type: 'TATA 407', year: '2018', km: 79100, status: 'On Road / IN', attachOffice: '', remarks: 'Light Truck' },
+      { regNo: 'TR01 G 1156', type: 'TATA 407', year: '2017', km: 82400, status: 'On Road / IN', attachOffice: '', remarks: 'Light Truck' },
+      { regNo: 'AS01 TC 0256', type: 'A/LEYLAND W/TRUCK', year: '2025', km: 8400, status: 'On Road / IN', attachOffice: '', remarks: 'Water Bowser' },
+      { regNo: 'AS01 TC 8182', type: 'SML AMBULANCE', year: '2024', km: 16500, status: 'On Road / IN', attachOffice: '', remarks: 'CH Agartala' },
+      { regNo: 'MH40 BG 4125', type: 'TATA TRUCK', year: '2017', km: 94300, status: 'On Road / IN', attachOffice: '', remarks: 'Heavy Truck' },
+      { regNo: 'JK02 DK 7573', type: 'A/Leyland BUS', year: '2024', km: 27400, status: 'On Road / IN', attachOffice: '', remarks: 'Troop Bus' },
+      { regNo: 'AS01 DD 1809', type: 'TATA BUS', year: '2011', km: 148900, status: 'On Road / IN', attachOffice: '', remarks: 'Local Duty' },
+      { regNo: 'AS01 EL 1349', type: 'JCB', year: '2020', km: 4120, status: 'On Road / IN', attachOffice: '', remarks: 'Engg / Works' },
+      { regNo: 'TR01 Q 0986', type: 'TRACTOR', year: '2026', km: 1250, status: 'On Road / IN', attachOffice: '', remarks: 'New Tractor' },
+      { regNo: 'TR01 C 1324', type: 'SML MINI BUS', year: '2016', km: 88600, status: 'On Road / IN', attachOffice: '', remarks: 'Mini Bus' },
+      { regNo: 'AS01 DC 5000', type: 'TATA BUS', year: '2011', km: 153400, status: 'On Road / IN', attachOffice: '', remarks: 'Station Bus' },
+      { regNo: 'AS01 UC 1704', type: 'MAHINDRA TRUCK', year: '2025', km: 10900, status: 'On Road / IN', attachOffice: '', remarks: 'Load Truck' },
+      { regNo: 'AS01 UC 1724', type: 'A/LEYLAND TRUCK', year: '2025', km: 11400, status: 'On Road / IN', attachOffice: '', remarks: 'Heavy Truck' },
+      { regNo: 'AS01 RC 8830', type: 'TATA WATER TRUCK', year: '2013', km: 92100, status: 'On Road / IN', attachOffice: '', remarks: 'Water Tanker' },
+      { regNo: 'TR01 AW 0427', type: 'TATA SUMO', year: '2016', km: 104500, status: 'On Road / IN', attachOffice: '', remarks: 'Ops Patrol' },
+      { regNo: 'AS01 RC 9782', type: 'A/LEYLAND TRUCK', year: '2024', km: 23700, status: 'On Road / IN', attachOffice: '', remarks: 'Convoy Truck' },
+      { regNo: 'AS01 TC 0178', type: 'TATA TRUCK', year: '2025', km: 9500, status: 'On Road / IN', attachOffice: '', remarks: 'New Truck' },
+      { regNo: 'JK02 DK 7686', type: 'TATA STAR BUS', year: '2024', km: 25600, status: 'On Road / IN', attachOffice: '', remarks: 'Troop Bus' },
+      { regNo: 'JK02 DK 7520', type: 'ASHOK LEYLAND BUS', year: '2024', km: 26800, status: 'On Road / IN', attachOffice: '', remarks: 'Troop Bus' }
+    ];
+
+    // =========================================================================
+    // 3. REAL-TIME STATE & BROADCAST SYNC ENGINE
+    // =========================================================================
+    const STORAGE_KEY = 'GC_AGT_MT_STATE_V3';
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('gc_agt_mt_live') : null;
+
+    function getTodayISO() {
+      const d = new Date();
+      return d.toISOString().split('T')[0];
+    }
+
+    function formatDateDDMMYYYY(isoStr) {
+      if (!isoStr) return '--/--/----';
+      const [y, m, d] = isoStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function getDefaultState() {
+      const passwords = {};
+      INITIAL_PERSONNEL.forEach(p => {
+        passwords[p.forceNo] = 'Mt@' + p.forceNo;
+      });
+      const today = getTodayISO();
+      return {
+        personnel: INITIAL_PERSONNEL,
+        vehicles: INITIAL_VEHICLES,
+        passwords,
+        logs: [],
+        duties: {
+          [today]: {
+            date: today,
+            gc: '951270048',
+            s1: '175219115',
+            s2: '175377413',
+            s3: '175370657',
+            s4: '175170275',
+            guardTime: '18:00 TO 06:00',
+            park1: '941342109',
+            park2: '175320249'
+          }
+        },
+        docs: [
+          {
+            id: 'DOC-1',
+            title: 'Monthly Vehicle Inspection Schedule — GC Agartala',
+            date: today,
+            uploadedBy: 'CT/DVR VIKASH DUBEY',
+            dataUrl: ''
+          }
+        ],
+        feed: [
+          {
+            id: Date.now(),
+            time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+            text: 'GC AGT MT लाइव सिस्टम सक्रिय — सभी 49 कार्मिक एवं 42 वाहन डेटा सिंक।'
+          }
+        ]
+      };
+    }
+
+    let appState = loadState();
+    let currentUser = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const def = getDefaultState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+          return def;
+        }
+        const parsed = JSON.parse(raw);
+        parsed.personnel = sortPersonnelList(parsed.personnel || INITIAL_PERSONNEL);
+        return parsed;
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState(notifyMsg) {
+      appState.personnel = sortPersonnelList(appState.personnel);
+      if (notifyMsg) {
+        const entry = {
+          id: Date.now(),
+          time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+          text: notifyMsg
+        };
+        appState.feed.unshift(entry);
+        if (appState.feed.length > 40) appState.feed.pop();
+        showToast(notifyMsg);
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      if (syncChannel) {
+        syncChannel.postMessage({ type: 'SYNC', notifyMsg });
+      }
+      refreshAllUI();
+    }
+
+    if (syncChannel) {
+      syncChannel.onmessage = (ev) => {
+        appState = loadState();
+        if (ev.data && ev.data.notifyMsg) {
+          showToast('🔔 लाइव अपडेट: ' + ev.data.notifyMsg);
+        }
+        refreshAllUI();
+      };
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) {
+        appState = loadState();
+        refreshAllUI();
+      }
+    });
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-amber-400/50 text-xs font-bold flex items-center gap-2 transition-all';
+      el.innerHTML = `<span class="text-amber-400 text-base">⚡</span><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 400);
+      }, 4000);
+    }
+
+    // =========================================================================
+    // 4. AUTHENTICATION & ADMIN ROLE MANAGEMENT
+    // =========================================================================
+    function isAdmin() {
+      return currentUser && currentUser.role === 'ADMIN';
+    }
+
+    function quickLogin(forceNo) {
+      document.getElementById('login-force').value = forceNo;
+      document.getElementById('login-pass').value = appState.passwords[forceNo] || ('Mt@' + forceNo);
+    }
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fNo = document.getElementById('login-force').value.trim();
+      const pass = document.getElementById('login-pass').value.trim();
+      const errEl = document.getElementById('login-error');
+
+      const user = appState.personnel.find(p => p.forceNo === fNo);
+      const validPass = appState.passwords[fNo] || ('Mt@' + fNo);
+
+      if (!user || pass !== validPass) {
+        errEl.textContent = '❌ गलत बल संख्या या पासवर्ड! पुनः प्रयास करें।';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      currentUser = user;
+      sessionStorage.setItem('GC_AGT_MT_USER', fNo);
+      enterApp();
+    });
+
+    function enterApp() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('duty-date-picker').value = getTodayISO();
+      refreshAllUI();
+      showToast(`स्वागत है, ${currentUser.rank} ${currentUser.name}`);
+    }
+
+    function logout() {
+      currentUser = null;
+      sessionStorage.removeItem('GC_AGT_MT_USER');
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & LIVE CLOCK
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'nav-pill px-3 py-1.5 rounded-lg bg-white text-slate-900 whitespace-nowrap shadow';
+        } else {
+          btn.className = 'nav-pill px-3 py-1.5 rounded-lg bg-white/10 text-white whitespace-nowrap';
+        }
+      });
+    }
+
+    setInterval(() => {
+      const el = document.getElementById('live-clock');
+      if (el) {
+        const now = new Date();
+        el.textContent = now.toLocaleDateString('hi-IN', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }) +
+          ' • ' + now.toLocaleTimeString('en-IN');
+      }
+    }, 1000);
+
+    // =========================================================================
+    // 6. UI RENDERING ENGINE
+    // =========================================================================
+    function refreshAllUI() {
+      if (!currentUser) return;
+      // Refresh currentUser reference in case role changed
+      currentUser = appState.personnel.find(p => p.forceNo === currentUser.forceNo) || currentUser;
+
+      document.getElementById('current-user-label').textContent = `${currentUser.rank} ${currentUser.name} (${currentUser.forceNo})`;
+      const badge = document.getElementById('role-badge');
+      if (isAdmin()) {
+        badge.textContent = 'ADMIN';
+        badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-900';
+        document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
+      } else {
+        badge.textContent = 'STAFF';
+        badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-200 text-slate-900';
+        document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
+      }
+
+      renderDashboard();
+      populateInOutDropdowns();
+      renderInOutLogs();
+      loadDutyForDate();
+      renderVehicles();
+      renderPersonnel();
+      renderAttachments();
+      renderDocsAndSettings();
+    }
+
+    function renderDashboard() {
+      const pList = appState.personnel;
+      const vList = appState.vehicles;
+
+      document.getElementById('stat-total-pers').textContent = `कुल: ${pList.length}`;
+      document.getElementById('stat-pers-present').textContent = pList.filter(p => p.status === 'Present').length;
+      document.getElementById('stat-pers-leave').textContent = pList.filter(p => p.status === 'Leave').length;
+      document.getElementById('stat-pers-attachout').textContent = pList.filter(p => p.status === 'Attach Out').length;
+      document.getElementById('stat-pers-attachin').textContent = pList.filter(p => p.status === 'Attach In').length;
+      document.getElementById('stat-pers-course').textContent = pList.filter(p => p.status === 'Course').length;
+
+      document.getElementById('stat-total-veh').textContent = `कुल: ${vList.length}`;
+      document.getElementById('stat-veh-in').textContent = vList.filter(v => v.status === 'On Road / IN').length;
+      document.getElementById('stat-veh-out').textContent = vList.filter(v => v.status === 'OUT').length;
+      document.getElementById('stat-veh-offroad').textContent = vList.filter(v => v.status === 'Off Road').length;
+      document.getElementById('stat-veh-cbp').textContent = vList.filter(v => v.status === 'Under CBP').length;
+      document.getElementById('stat-veh-attach').textContent = vList.filter(v => v.status === 'Attached').length;
+
+      // Active OUT Vehicles
+      const activeOuts = appState.logs.filter(l => !l.inTime);
+      const outContainer = document.getElementById('dash-out-list');
+      if (activeOuts.length === 0) {
+        outContainer.innerHTML = `<div class="p-3 rounded-xl bg-slate-50 text-slate-500 text-center font-semibold">वर्तमान में सभी वाहन MT पार्क में IN हैं।</div>`;
+      } else {
+        outContainer.innerHTML = activeOuts.map(l => {
+          const canIn = isAdmin() || currentUser.forceNo === l.driverForceNo;
+          return `
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-slate-900">${l.regNo} <span class="text-amber-800">(${l.purpose})</span></div>
+                <div class="text-[11px] text-slate-600">चालक: <b>${l.driverRank} ${l.driverName}</b> • OUT: ${l.outTime} (${l.outKm} KM)</div>
+              </div>
+              ${canIn ? `<button onclick="openVehicleInModal('${l.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px] shadow">IN करें</button>` : `<span class="text-[10px] font-bold text-slate-400">Locked</span>`}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Live Feed
+      const feedEl = document.getElementById('dash-feed-list');
+      feedEl.innerHTML = appState.feed.map(f => `
+        <div class="p-2 rounded-xl bg-slate-50 border border-slate-100 flex items-start gap-2 text-xs">
+          <span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-900 font-bold text-[10px] shrink-0">${f.time}</span>
+          <span class="text-slate-700 font-medium">${f.text}</span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 7. VEHICLE IN / OUT LOGIC (DRIVER LOCKED)
+    // =========================================================================
+    function populateInOutDropdowns() {
+      const vehSel = document.getElementById('out-veh-select');
+      const availVehs = appState.vehicles.filter(v => v.status === 'On Road / IN');
+      vehSel.innerHTML = availVehs.map(v => `<option value="${v.regNo}">${v.regNo} — ${v.type} (${v.km} KM)</option>`).join('');
+
+      const drvSel = document.getElementById('out-driver-select');
+      drvSel.innerHTML = appState.personnel.map(p => `<option value="${p.forceNo}" ${p.forceNo === currentUser.forceNo ? 'selected' : ''}>${p.rank} ${p.name} (${p.forceNo})</option>`).join('');
+
+      if (availVehs.length > 0) {
+        document.getElementById('out-km').value = availVehs[0].km;
+      }
+      vehSel.onchange = () => {
+        const v = appState.vehicles.find(x => x.regNo === vehSel.value);
+        if (v) document.getElementById('out-km').value = v.km;
+      };
+    }
+
+    document.getElementById('veh-out-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const regNo = document.getElementById('out-veh-select').value;
+      const driverForceNo = document.getElementById('out-driver-select').value;
+      const purpose = document.getElementById('out-purpose').value.trim();
+      const outKm = Number(document.getElementById('out-km').value);
+
+      const veh = appState.vehicles.find(v => v.regNo === regNo);
+      const drv = appState.personnel.find(p => p.forceNo === driverForceNo);
+      if (!veh || !drv) return;
+
+      const now = new Date();
+      const logEntry = {
+        id: 'LOG-' + Date.now(),
+        date: getTodayISO(),
+        regNo: veh.regNo,
+        vehType: veh.type,
+        driverForceNo: drv.forceNo,
+        driverRank: drv.rank,
+        driverName: drv.name,
+        purpose,
+        outTime: now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+        outKm,
+        inTime: '',
+        inKm: ''
+      };
+
+      veh.status = 'OUT';
+      veh.km = outKm;
+      appState.logs.unshift(logEntry);
+      document.getElementById('out-purpose').value = '';
+      saveState(`वाहन ${veh.regNo} (${drv.rank} ${drv.name}) ड्यूटी हेतु OUT हुआ।`);
+    });
+
+    function openVehicleInModal(logId) {
+      const log = appState.logs.find(l => l.id === logId);
+      if (!log) return;
+
+      if (!isAdmin() && currentUser.forceNo !== log.driverForceNo) {
+        showToast('⛔ केवल संबंधित ड्राइवर या Admin ही इस गाड़ी को IN कर सकते हैं।');
+        return;
+      }
+
+      document.getElementById('modal-title').textContent = `वाहन IN दर्ज करें — ${log.regNo}`;
+      document.getElementById('modal-body').innerHTML = `
+        <form onsubmit="submitVehicleIn(event, '${log.id}')" class="space-y-3">
+          <div class="p-3 rounded-xl bg-slate-100">
+            <div><b>वाहन:</b> ${log.regNo} (${log.vehType})</div>
+            <div><b>चालक:</b> ${log.driverRank} ${log.driverName}</div>
+            <div><b>OUT समय / KM:</b> ${log.outTime} • ${log.outKm} KM</div>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">क्लोजिंग KM (Closing Odometer)</label>
+            <input type="number" id="modal-in-km" required min="${log.outKm}" value="${log.outKm}" class="w-full p-2.5 rounded-xl border border-slate-300 font-bold" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 text-white font-extrabold">वाहन IN कन्फर्म करें</button>
+        </form>
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function submitVehicleIn(e, logId) {
+      e.preventDefault();
+      const log = appState.logs.find(l => l.id === logId);
+      if (!log) return;
+
+      const inKm = Number(document.getElementById('modal-in-km').value);
+      const now = new Date();
+      log.inTime = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      log.inKm = inKm;
+
+      const veh = appState.vehicles.find(v => v.regNo === log.regNo);
+      if (veh) {
+        veh.status = 'On Road / IN';
+        veh.km = inKm;
+      }
+
+      closeModal();
+      saveState(`वाहन ${log.regNo} वापस MT पार्क में IN हुआ (Closing KM: ${inKm})।`);
+    }
+
+    function renderInOutLogs() {
+      const dateFilter = document.getElementById('inout-date-filter').value;
+      const filtered = dateFilter ? appState.logs.filter(l => l.date === dateFilter) : appState.logs;
+      document.getElementById('inout-report-subtitle').textContent = dateFilter
+        ? `दिनांक: ${formatDateDDMMYYYY(dateFilter)}`
+        : `कुल रिकॉर्ड: ${filtered.length}`;
+
+      const tbody = document.getElementById('inout-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-500 font-semibold border">कोई मूवमेंट रिकॉर्ड उपलब्ध नहीं है।</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(l => {
+        const canIn = !l.inTime && (isAdmin() || currentUser.forceNo === l.driverForceNo);
+        return `
+          <tr class="border-b hover:bg-slate-50">
+            <td class="p-2 border font-extrabold text-blue-950">${l.regNo}<div class="text-[10px] text-slate-500">${formatDateDDMMYYYY(l.date)}</div></td>
+            <td class="p-2 border font-semibold">${l.driverRank} ${l.driverName}</td>
+            <td class="p-2 border">${l.purpose}</td>
+            <td class="p-2 border text-amber-800 font-bold">${l.outTime}<br/><span class="text-[10px]">${l.outKm} KM</span></td>
+            <td class="p-2 border font-bold ${l.inTime ? 'text-emerald-700' : 'text-rose-600'}">
+              ${l.inTime ? `${l.inTime}<br/><span class="text-[10px]">${l.inKm} KM</span>` : 'बाहर (OUT)'}
+            </td>
+            <td class="p-2 border no-print text-center">
+              ${!l.inTime
+                ? (canIn ? `<button onclick="openVehicleInModal('${l.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">IN करें</button>` : `<span class="text-[10px] text-slate-400">Locked</span>`)
+                : `<span class="text-[10px] font-bold text-emerald-700">✓ पूर्ण</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. GUARD & MT PARK DUTY ROSTER
+    // =========================================================================
+    function toggleDutyEditor() {
+      document.getElementById('duty-editor-form').classList.toggle('hidden');
+    }
+
+    function loadDutyForDate() {
+      const dateStr = document.getElementById('duty-date-picker').value || getTodayISO();
+      const nextDay = new Date(dateStr);
+      nextDay.setDate(nextDay.getDate() + 1);
+      const nextDayStr = nextDay.toISOString().split('T')[0];
+
+      document.getElementById('duty-display-date').textContent = `AS ON DATE ${formatDateDDMMYYYY(dateStr)} TO ${formatDateDDMMYYYY(nextDayStr)}`;
+
+      // Populate dropdowns with HC/DVR and CT/DVR
+      const hcList = appState.personnel.filter(p => p.rank === 'HC/DVR');
+      const ctList = appState.personnel.filter(p => p.rank === 'CT/DVR');
+
+      const fillSel = (id, list) => {
+        const el = document.getElementById(id);
+        el.innerHTML = list.map(p => `<option value="${p.forceNo}">${p.forceNo} - ${p.rank} ${p.name}</option>`).join('');
+      };
+      fillSel('duty-gc', hcList);
+      fillSel('duty-s1', ctList);
+      fillSel('duty-s2', ctList);
+      fillSel('duty-s3', ctList);
+      fillSel('duty-s4', ctList);
+      fillSel('duty-park1', hcList);
+      fillSel('duty-park2', ctList);
+
+      const d = appState.duties[dateStr];
+      const gBody = document.getElementById('guard-duty-tbody');
+      const pBody = document.getElementById('park-duty-tbody');
+
+      if (!d) {
+        gBody.innerHTML = `<tr><td colspan="5" class="p-3 text-slate-500 font-semibold border">इस दिनांक के लिए ड्यूटी रोस्टर अभी नहीं लगाया गया है।</td></tr>`;
+        pBody.innerHTML = `<tr><td colspan="5" class="p-3 text-slate-500 font-semibold border">--</td></tr>`;
+        return;
+      }
+
+      // Sync editor values
+      document.getElementById('duty-gc').value = d.gc;
+      document.getElementById('duty-s1').value = d.s1;
+      document.getElementById('duty-s2').value = d.s2;
+      document.getElementById('duty-s3').value = d.s3;
+      document.getElementById('duty-s4').value = d.s4;
+      document.getElementById('duty-guard-time').value = d.guardTime || '18:00 TO 06:00';
+      document.getElementById('duty-park1').value = d.park1;
+      document.getElementById('duty-park2').value = d.park2;
+
+      document.getElementById('duty-display-time').textContent = `TIME - ${d.guardTime || '18:00 TO 06:00'}`;
+
+      const getP = (fNo) => appState.personnel.find(p => p.forceNo === fNo) || { forceNo: fNo, rank: '-', name: '-' };
+      const guardRows = [
+        { sr: '1.', p: getP(d.gc), duty: 'GUARD COMMANDER' },
+        { sr: '2.', p: getP(d.s1), duty: 'I' },
+        { sr: '3.', p: getP(d.s2), duty: 'II' },
+        { sr: '4.', p: getP(d.s3), duty: 'III' },
+        { sr: '5.', p: getP(d.s4), duty: 'IV' }
+      ];
+
+      gBody.innerHTML = guardRows.map(r => `
+        <tr>
+          <td class="border border-slate-800 p-1.5 font-bold">${r.sr}</td>
+          <td class="border border-slate-800 p-1.5 font-bold">${r.p.forceNo}</td>
+          <td class="border border-slate-800 p-1.5 font-bold">${r.p.rank}</td>
+          <td class="border border-slate-800 p-1.5 font-extrabold">${r.p.name}</td>
+          <td class="border border-slate-800 p-1.5 font-extrabold">${r.duty}</td>
+        </tr>
+      `).join('');
+
+      const p1 = getP(d.park1);
+      const p2 = getP(d.park2);
+      pBody.innerHTML = `
+        <tr>
+          <td class="border border-slate-800 p-1.5 font-bold">1.</td>
+          <td class="border border-slate-800 p-1.5 font-bold">${p1.forceNo}</td>
+          <td class="border border-slate-800 p-1.5 font-bold">${p1.rank}</td>
+          <td class="border border-slate-800 p-1.5 font-extrabold">${p1.name}</td>
+          <td class="border border-slate-800 p-1.5 font-bold">18:00-20:00</td>
+        </tr>
+        <tr>
+          <td class="border border-slate-800 p-1.5 font-bold">2.</td>
+          <td class="border border-slate-800 p-1.5 font-bold">${p2.forceNo}</td>
+          <td class="border border-slate-800 p-1.5 font-bold">${p2.rank}</td>
+          <td class="border border-slate-800 p-1.5 font-extrabold">${p2.name}</td>
+          <td class="border border-slate-800 p-1.5 font-bold">20:00-04:00<br/>12:00-15:00 (${formatDateDDMMYYYY(nextDayStr)})</td>
+        </tr>
+      `;
+    }
+
+    document.getElementById('duty-editor-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const dateStr = document.getElementById('duty-date-picker').value || getTodayISO();
+      appState.duties[dateStr] = {
+        date: dateStr,
+        gc: document.getElementById('duty-gc').value,
+        s1: document.getElementById('duty-s1').value,
+        s2: document.getElementById('duty-s2').value,
+        s3: document.getElementById('duty-s3').value,
+        s4: document.getElementById('duty-s4').value,
+        guardTime: document.getElementById('duty-guard-time').value.trim(),
+        park1: document.getElementById('duty-park1').value,
+        park2: document.getElementById('duty-park2').value
+      };
+      toggleDutyEditor();
+      saveState(`दिनांक ${formatDateDDMMYYYY(dateStr)} का गार्ड एवं MT पार्क ड्यूटी रोस्टर जारी किया गया।`);
+    });
+
+    // =========================================================================
+    // 9. VEHICLES DIRECTORY & DETAIL/EDIT MODAL
+    // =========================================================================
+    function filterVehiclesByStatus(status) {
+      switchTab('vehicles');
+      document.getElementById('veh-status-filter').value = status;
+      renderVehicles();
+    }
+
+    function renderVehicles() {
+      const q = document.getElementById('veh-search').value.toLowerCase().trim();
+      const st = document.getElementById('veh-status-filter').value;
+
+      const list = appState.vehicles.filter(v => {
+        const matchQ = v.regNo.toLowerCase().includes(q) || v.type.toLowerCase().includes(q);
+        const matchSt = st === 'ALL' || v.status === st;
+        return matchQ && matchSt;
+      });
+
+      const container = document.getElementById('vehicles-export-area');
+      container.innerHTML = list.map((v, idx) => {
+        const badgeColor = v.status === 'On Road / IN' ? 'bg-emerald-100 text-emerald-800'
+          : v.status === 'OUT' ? 'bg-amber-100 text-amber-800'
+          : v.status === 'Off Road' ? 'bg-rose-100 text-rose-800'
+          : v.status === 'Under CBP' ? 'bg-orange-100 text-orange-800'
+          : 'bg-purple-100 text-purple-800';
+
+        return `
+          <div onclick="openVehicleDetail('${v.regNo}')" class="cursor-pointer p-3 rounded-xl border border-slate-200 hover:border-blue-600 bg-slate-50/60 transition flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold text-slate-400">#${idx + 1} • मॉडल: ${v.year}</div>
+              <div class="font-extrabold text-sm text-blue-950 underline decoration-dotted">${v.regNo}</div>
+              <div class="text-xs font-bold text-slate-700">${v.type}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">KM: <b>${v.km}</b> ${v.attachOffice ? `• अटैच: ${v.attachOffice}` : ''}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${badgeColor} shrink-0">${v.status}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openVehicleDetail(regNo) {
+      const v = appState.vehicles.find(x => x.regNo === regNo);
+      if (!v) return;
+      const history = appState.logs.filter(l => l.regNo === regNo).slice(0, 5);
+
+      document.getElementById('modal-title').textContent = `वाहन विवरण — ${v.regNo}`;
+      document.getElementById('modal-body').innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-100 space-y-1">
+          <div><b>रजिस्ट्रेशन नंबर:</b> ${v.regNo}</div>
+          <div><b>वाहन का प्रकार:</b> ${v.type} (${v.year})</div>
+          <div><b>वर्तमान ओडोमीटर:</b> ${v.km} KM</div>
+          <div><b>वर्तमान स्थिति:</b> ${v.status}</div>
+          ${v.attachOffice ? `<div><b>अटैचमेंट कार्यालय:</b> ${v.attachOffice}</div>` : ''}
+          <div><b>रिमार्क:</b> ${v.remarks || '-'}</div>
+        </div>
+
+        ${isAdmin() ? `
+          <form onsubmit="saveVehicleEdit(event, '${v.regNo}')" class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+            <div class="font-extrabold text-amber-900">Admin नियंत्रण (स्थिति / अटैचमेंट / KM बदलें)</div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="font-bold block mb-0.5">स्थिति (Status)</label>
+                <select id="edit-v-status" class="w-full p-2 rounded-lg border bg-white font-bold">
+                  <option value="On Road / IN" ${v.status === 'On Road / IN' ? 'selected' : ''}>On Road / IN</option>
+                  <option value="OUT" ${v.status === 'OUT' ? 'selected' : ''}>OUT</option>
+                  <option value="Off Road" ${v.status === 'Off Road' ? 'selected' : ''}>Off Road</option>
+                  <option value="Under CBP" ${v.status === 'Under CBP' ? 'selected' : ''}>Under CBP</option>
+                  <option value="Attached" ${v.status === 'Attached' ? 'selected' : ''}>Attached (अन्य कार्यालय)</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold block mb-0.5">KM अपडेट</label>
+                <input type="number" id="edit-v-km" value="${v.km}" class="w-full p-2 rounded-lg border bg-white font-bold" />
+              </div>
+            </div>
+            <div>
+              <label class="font-bold block mb-0.5">अटैचमेंट कार्यालय (यदि लागू हो)</label>
+              <input type="text" id="edit-v-attach" value="${v.attachOffice || ''}" placeholder="उदा. Range Agartala / 107 Bn" class="w-full p-2 rounded-lg border bg-white font-semibold" />
+            </div>
+            <div>
+              <label class="font-bold block mb-0.5">रिमार्क / विवरण</label>
+              <input type="text" id="edit-v-remarks" value="${v.remarks || ''}" class="w-full p-2 rounded-lg border bg-white font-semibold" />
+            </div>
+            <div class="flex justify-between pt-1">
+              <button type="button" onclick="deleteVehicle('${v.regNo}')" class="px-3 py-2 rounded-lg bg-rose-600 text-white font-bold">वाहन हटाएं</button>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-blue-800 text-white font-extrabold">सेव करें</button>
+            </div>
+          </form>
+        ` : ''}
+
+        <div>
+          <div class="font-extrabold text-slate-700 mb-1">हालिया मूवमेंट इतिहास:</div>
+          ${history.length === 0 ? '<div class="text-slate-400">कोई पिछला लॉग नहीं।</div>' : history.map(h => `
+            <div class="p-2 border rounded-lg mb-1 bg-white">
+              <b>${formatDateDDMMYYYY(h.date)}</b> • ${h.driverRank} ${h.driverName} • ${h.purpose} (${h.outKm} → ${h.inKm || 'OUT'} KM)
+            </div>
+          `).join('')}
+        </div>
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function saveVehicleEdit(e, regNo) {
+      e.preventDefault();
+      const v = appState.vehicles.find(x => x.regNo === regNo);
+      if (!v) return;
+      v.status = document.getElementById('edit-v-status').value;
+      v.km = Number(document.getElementById('edit-v-km').value);
+      v.attachOffice = document.getElementById('edit-v-attach').value.trim();
+      v.remarks = document.getElementById('edit-v-remarks').value.trim();
+      closeModal();
+      saveState(`वाहन ${v.regNo} की स्थिति (${v.status}) अपडेट की गई।`);
+    }
+
+    function deleteVehicle(regNo) {
+      if (!isAdmin() || !confirm(`क्या आप वाकई वाहन ${regNo} को हटाना चाहते हैं?`)) return;
+      appState.vehicles = appState.vehicles.filter(v => v.regNo !== regNo);
+      closeModal();
+      saveState(`वाहन ${regNo} को रजिस्टर से हटाया गया।`);
+    }
+
+    function openAddVehicleModal() {
+      document.getElementById('modal-title').textContent = 'नया वाहन जोड़ें (Admin)';
+      document.getElementById('modal-body').innerHTML = `
+        <form onsubmit="submitNewVehicle(event)" class="space-y-2.5">
+          <input type="text" id="new-v-reg" required placeholder="रजिस्ट्रेशन नंबर (उदा. TR01 AB 1234)" class="w-full p-2.5 rounded-xl border font-bold uppercase" />
+          <input type="text" id="new-v-type" required placeholder="वाहन का प्रकार (उदा. TATA BOLERO)" class="w-full p-2.5 rounded-xl border font-bold uppercase" />
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="new-v-year" required placeholder="मॉडल वर्ष (2025)" class="w-full p-2.5 rounded-xl border font-bold" />
+            <input type="number" id="new-v-km" required placeholder="ओपनिंग KM" class="w-full p-2.5 rounded-xl border font-bold" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-blue-800 text-white font-extrabold">वाहन जोड़ें</button>
+        </form>
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function submitNewVehicle(e) {
+      e.preventDefault();
+      const regNo = document.getElementById('new-v-reg').value.trim().toUpperCase();
+      appState.vehicles.push({
+        regNo,
+        type: document.getElementById('new-v-type').value.trim().toUpperCase(),
+        year: document.getElementById('new-v-year').value.trim(),
+        km: Number(document.getElementById('new-v-km').value),
+        status: 'On Road / IN',
+        attachOffice: '',
+        remarks: 'Newly Added'
+      });
+      closeModal();
+      saveState(`नया वाहन ${regNo} फ्लीट में जोड़ा गया।`);
+    }
+
+    // =========================================================================
+    // 10. PERSONNEL DIRECTORY & DETAIL/EDIT MODAL
+    // =========================================================================
+    function filterPersonnelByStatus(status) {
+      switchTab('personnel');
+      document.getElementById('pers-status-filter').value = status;
+      renderPersonnel();
+    }
+
+    function renderPersonnel() {
+      const q = document.getElementById('pers-search').value.toLowerCase().trim();
+      const cadreFilter = document.getElementById('pers-cadre-filter').value;
+      const statusFilter = document.getElementById('pers-status-filter').value;
+
+      const sorted = sortPersonnelList(appState.personnel);
+      const filtered = sorted.filter(p => {
+        const matchQ = p.name.toLowerCase().includes(q) || p.forceNo.includes(q) || (p.mobile && p.mobile.includes(q));
+        const matchCadre = cadreFilter === 'ALL' || getCadreGroup(p.rank) === cadreFilter;
+        const matchStatus = statusFilter === 'ALL' || p.status === statusFilter;
+        return matchQ && matchCadre && matchStatus;
+      });
+
+      const container = document.getElementById('personnel-export-area');
+      let lastGroup = '';
+
+      container.innerHTML = filtered.map((p, i) => {
+        const grp = getCadreGroup(p.rank);
+        const grpLabel = grp === 'SO' ? "1. SO's कैडर (INSP / SI / ASI)"
+          : grp === 'HC_DVR' ? "2. ड्राइवर हवलदार (HC/DVR)"
+          : grp === 'CT_DVR' ? "3. सिपाही / चालक (CT/DVR)"
+          : "4. वर्कशॉप कैडर (HC/MMV, CT/MMV, CT/PTR)";
+
+        let headerHtml = '';
+        if (grp !== lastGroup) {
+          lastGroup = grp;
+          headerHtml = `<div class="bg-slate-800 text-amber-300 px-3 py-1.5 rounded-lg text-[11px] font-extrabold tracking-wide mt-2">${grpLabel}</div>`;
+        }
+
+        const stColor = p.status === 'Present' ? 'bg-emerald-100 text-emerald-800'
+          : p.status === 'Leave' ? 'bg-amber-100 text-amber-800'
+          : p.status === 'Course' ? 'bg-indigo-100 text-indigo-800'
+          : 'bg-purple-100 text-purple-800';
+
+        return `
+          ${headerHtml}
+          <div onclick="openPersonnelDetail('${p.forceNo}')" class="cursor-pointer p-3 rounded-xl border border-slate-200 hover:border-blue-600 bg-white flex items-center justify-between gap-2 shadow-xs">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-slate-200 overflow-hidden flex items-center justify-center font-extrabold text-slate-700 text-xs shrink-0 border border-slate-300">
+                ${p.photo ? `<img src="${p.photo}" class="w-full h-full object-cover" />` : `${i + 1}`}
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-extrabold text-blue-900">${p.rank}</span>
+                  <span class="font-extrabold text-xs sm:text-sm text-slate-900 underline decoration-dotted">${p.name}</span>
+                  ${p.role === 'ADMIN' ? '<span class="text-[9px] bg-amber-400 text-slate-950 font-extrabold px-1.5 rounded">ADMIN</span>' : ''}
+                </div>
+                <div class="text-[11px] text-slate-500 font-semibold">बल सं.: <b>${p.forceNo}</b> • 📱 ${p.mobile || '-'}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
+              <a href="tel:${p.mobile}" class="p-2 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold" title="Call">📞</a>
+              <span onclick="openPersonnelDetail('${p.forceNo}')" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${stColor}">${p.status}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPersonnelDetail(forceNo) {
+      const p = appState.personnel.find(x => x.forceNo === forceNo);
+      if (!p) return;
+
+      document.getElementById('modal-title').textContent = `${p.rank} ${p.name}`;
+      document.getElementById('modal-body').innerHTML = `
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-100">
+          <div class="w-16 h-16 rounded-2xl bg-slate-300 overflow-hidden flex items-center justify-center font-extrabold text-slate-700 text-lg shrink-0">
+            ${p.photo ? `<img src="${p.photo}" class="w-full h-full object-cover" />` : p.rank}
+          </div>
+          <div class="space-y-0.5">
+            <div class="font-extrabold text-sm text-slate-900">${p.rank} ${p.name}</div>
+            <div><b>बल संख्या:</b> ${p.forceNo}</div>
+            <div><b>मोबाइल:</b> <a href="tel:${p.mobile}" class="text-blue-700 underline font-bold">${p.mobile}</a></div>
+            <div><b>ड्राइविंग लाइसेंस नं.:</b> ${p.licenseNo || 'N/A'}</div>
+            <div><b>वर्तमान स्थिति:</b> ${p.status} ${p.attachOffice ? `(${p.attachOffice})` : ''}</div>
+          </div>
+        </div>
+
+        ${isAdmin() ? `
+          <form onsubmit="savePersonnelEdit(event, '${p.forceNo}')" class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2.5">
+            <div class="font-extrabold text-amber-900">Admin एडिट (फोटो / लाइसेंस / ड्यूटी स्थिति / अटैचमेंट)</div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="font-bold block mb-0.5">स्थिति (Status)</label>
+                <select id="edit-p-status" class="w-full p-2 rounded-lg border bg-white font-bold">
+                  <option value="Present" ${p.status === 'Present' ? 'selected' : ''}>Present (हाजिर)</option>
+                  <option value="Leave" ${p.status === 'Leave' ? 'selected' : ''}>Leave (छुट्टी)</option>
+                  <option value="Attach Out" ${p.status === 'Attach Out' ? 'selected' : ''}>Attach Out (अन्य कार्यालय)</option>
+                  <option value="Attach In" ${p.status === 'Attach In' ? 'selected' : ''}>Attach In (अन्य से GC AGT)</option>
+                  <option value="Course" ${p.status === 'Course' ? 'selected' : ''}>Course (कोर्स पर)</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold block mb-0.5">लाइसेंस नंबर (DL No.)</label>
+                <input type="text" id="edit-p-dl" value="${p.licenseNo || ''}" class="w-full p-2 rounded-lg border bg-white font-bold" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="font-bold block mb-0.5">मोबाइल नंबर</label>
+                <input type="text" id="edit-p-mob" value="${p.mobile || ''}" class="w-full p-2 rounded-lg border bg-white font-bold" />
+              </div>
+              <div>
+                <label class="font-bold block mb-0.5">अटैचमेंट कार्यालय / कोर्स नाम</label>
+                <input type="text" id="edit-p-attach" value="${p.attachOffice || ''}" placeholder="उदा. Directorate / 107 Bn" class="w-full p-2 rounded-lg border bg-white font-semibold" />
+              </div>
+            </div>
+            <div>
+              <label class="font-bold block mb-0.5">कार्मिक फोटो अपलोड करें</label>
+              <input type="file" id="edit-p-photo" accept="image/*" class="w-full p-1.5 rounded-lg border bg-white" />
+            </div>
+            <div class="flex justify-between pt-1">
+              ${p.forceNo !== currentUser.forceNo ? `<button type="button" onclick="deletePersonnel('${p.forceNo}')" class="px-3 py-2 rounded-lg bg-rose-600 text-white font-bold">कार्मिक हटाएं</button>` : '<span></span>'}
+              <button type="submit" class="px-4 py-2 rounded-lg bg-blue-800 text-white font-extrabold">अपडेट सेव करें</button>
+            </div>
+          </form>
+        ` : ''}
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function savePersonnelEdit(e, forceNo) {
+      e.preventDefault();
+      const p = appState.personnel.find(x => x.forceNo === forceNo);
+      if (!p) return;
+
+      p.status = document.getElementById('edit-p-status').value;
+      p.licenseNo = document.getElementById('edit-p-dl').value.trim();
+      p.mobile = document.getElementById('edit-p-mob').value.trim();
+      p.attachOffice = document.getElementById('edit-p-attach').value.trim();
+
+      const fileInput = document.getElementById('edit-p-photo');
+      if (fileInput && fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          p.photo = ev.target.result;
+          closeModal();
+          saveState(`${p.rank} ${p.name} का विवरण एवं फोटो अपडेट किया गया।`);
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        closeModal();
+        saveState(`${p.rank} ${p.name} की स्थिति (${p.status}) अपडेट की गई।`);
+      }
+    }
+
+    function deletePersonnel(forceNo) {
+      if (!isAdmin() || !confirm(`क्या आप बल संख्या ${forceNo} को नॉमिनल रोल से हटाना चाहते हैं?`)) return;
+      appState.personnel = appState.personnel.filter(p => p.forceNo !== forceNo);
+      closeModal();
+      saveState(`बल संख्या ${forceNo} को नॉमिनल रोल से हटाया गया।`);
+    }
+
+    function openAddPersonnelModal() {
+      document.getElementById('modal-title').textContent = 'नया कार्मिक जोड़ें (Admin)';
+      document.getElementById('modal-body').innerHTML = `
+        <form onsubmit="submitNewPersonnel(event)" class="space-y-2.5">
+          <input type="text" id="new-p-force" required placeholder="बल संख्या (Force Number)" class="w-full p-2.5 rounded-xl border font-bold" />
+          <select id="new-p-rank" class="w-full p-2.5 rounded-xl border font-bold bg-white">
+            <option value="INSP/MT">INSP/MT (SO Cadre)</option>
+            <option value="SI/MM">SI/MM (SO Cadre)</option>
+            <option value="ASI/MT">ASI/MT (SO Cadre)</option>
+            <option value="HC/DVR">HC/DVR (Driver Havildar)</option>
+            <option value="CT/DVR" selected>CT/DVR (Constable Driver)</option>
+            <option value="HC/MMV">HC/MMV (Workshop)</option>
+            <option value="CT/MMV">CT/MMV (Workshop)</option>
+            <option value="CT/PTR">CT/PTR (Workshop)</option>
+          </select>
+          <input type="text" id="new-p-name" required placeholder="पूरा नाम (Full Name)" class="w-full p-2.5 rounded-xl border font-bold uppercase" />
+          <input type="text" id="new-p-mob" required placeholder="मोबाइल नंबर" class="w-full p-2.5 rounded-xl border font-bold" />
+          <input type="text" id="new-p-dl" placeholder="ड्राइविंग लाइसेंस नंबर" class="w-full p-2.5 rounded-xl border font-bold" />
+          <select id="new-p-status" class="w-full p-2.5 rounded-xl border font-bold bg-white">
+            <option value="Present">Present (GC AGT)</option>
+            <option value="Attach In">Attach In (अन्य कार्यालय से अटैच)</option>
+          </select>
+          <button type="submit" class="w-full py-3 rounded-xl bg-blue-800 text-white font-extrabold">नॉमिनल रोल में जोड़ें</button>
+        </form>
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function submitNewPersonnel(e) {
+      e.preventDefault();
+      const forceNo = document.getElementById('new-p-force').value.trim();
+      const rank = document.getElementById('new-p-rank').value;
+      const name = document.getElementById('new-p-name').value.trim().toUpperCase();
+      appState.personnel.push({
+        forceNo,
+        rank,
+        name,
+        mobile: document.getElementById('new-p-mob').value.trim(),
+        licenseNo: document.getElementById('new-p-dl').value.trim(),
+        status: document.getElementById('new-p-status').value,
+        attachOffice: '',
+        photo: '',
+        role: 'USER'
+      });
+      appState.passwords[forceNo] = 'Mt@' + forceNo;
+      closeModal();
+      saveState(`नया कार्मिक ${rank} ${name} (${forceNo}) जोड़ा गया।`);
+    }
+
+    // =========================================================================
+    // 11. ATTACHMENTS, DOCS, PASSWORD RESET & ADMIN TRANSFER
+    // =========================================================================
+    function renderAttachments() {
+      const specialPers = appState.personnel.filter(p => p.status !== 'Present');
+      const pEl = document.getElementById('attach-pers-list');
+      pEl.innerHTML = specialPers.length === 0
+        ? '<div class="text-slate-400 font-semibold">सभी कार्मिक वर्तमान में GC अगरतला में हाजिर हैं।</div>'
+        : specialPers.map(p => `
+            <div onclick="openPersonnelDetail('${p.forceNo}')" class="cursor-pointer p-2.5 rounded-lg bg-white border flex justify-between items-center">
+              <div><b>${p.rank} ${p.name}</b> (${p.forceNo})<div class="text-[11px] text-slate-500">${p.attachOffice || '-'}</div></div>
+              <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-900 font-bold text-[10px]">${p.status}</span>
+            </div>
+          `).join('');
+
+      const specialVehs = appState.vehicles.filter(v => v.status !== 'On Road / IN' && v.status !== 'OUT');
+      const vEl = document.getElementById('attach-veh-list');
+      vEl.innerHTML = specialVehs.length === 0
+        ? '<div class="text-slate-400 font-semibold">कोई वाहन Off Road, Under CBP या Attached नहीं है।</div>'
+        : specialVehs.map(v => `
+            <div onclick="openVehicleDetail('${v.regNo}')" class="cursor-pointer p-2.5 rounded-lg bg-white border flex justify-between items-center">
+              <div><b>${v.regNo}</b> — ${v.type}<div class="text-[11px] text-slate-500">${v.attachOffice || v.remarks || '-'}</div></div>
+              <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-900 font-bold text-[10px]">${v.status}</span>
+            </div>
+          `).join('');
+    }
+
+    function renderDocsAndSettings() {
+      const docsEl = document.getElementById('docs-list');
+      docsEl.innerHTML = appState.docs.map(d => `
+        <div class="p-3 rounded-xl border bg-slate-50 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-slate-900">${d.title}</div>
+            <div class="text-[10px] text-slate-500">दिनांक: ${formatDateDDMMYYYY(d.date)} • द्वारा: ${d.uploadedBy}</div>
+          </div>
+          <div class="flex gap-1.5">
+            ${d.dataUrl ? `<a href="${d.dataUrl}" download="${d.title}" class="px-2.5 py-1 rounded-lg bg-blue-700 text-white font-bold text-[11px]">डाउनलोड</a>` : ''}
+            ${isAdmin() ? `<button onclick="deleteDoc('${d.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold text-[11px]">हटाएं</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      const sorted = sortPersonnelList(appState.personnel);
+      const opts = sorted.map(p => `<option value="${p.forceNo}">${p.rank} ${p.name} (${p.forceNo})</option>`).join('');
+      document.getElementById('reset-pers-select').innerHTML = opts;
+      document.getElementById('transfer-admin-select').innerHTML = sorted
+        .filter(p => p.forceNo !== currentUser.forceNo)
+        .map(p => `<option value="${p.forceNo}">${p.rank} ${p.name} (${p.forceNo})</option>`).join('');
+    }
+
+    document.getElementById('doc-upload-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const title = document.getElementById('doc-title').value.trim();
+      const file = document.getElementById('doc-file').files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        appState.docs.unshift({
+          id: 'DOC-' + Date.now(),
+          title,
+          date: getTodayISO(),
+          uploadedBy: `${currentUser.rank} ${currentUser.name}`,
+          dataUrl: ev.target.result
+        });
+        document.getElementById('doc-title').value = '';
+        document.getElementById('doc-file').value = '';
+        saveState(`नया दस्तावेज "${title}" अपलोड किया गया।`);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function deleteDoc(id) {
+      if (!isAdmin()) return;
+      appState.docs = appState.docs.filter(d => d.id !== id);
+      saveState('दस्तावेज हटाया गया।');
+    }
+
+    document.getElementById('self-pass-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const np = document.getElementById('self-new-pass').value.trim();
+      appState.passwords[currentUser.forceNo] = np;
+      document.getElementById('self-new-pass').value = '';
+      saveState('आपका पासवर्ड सफलतापूर्वक बदल दिया गया है।');
+    });
+
+    document.getElementById('admin-reset-pass-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const targetForce = document.getElementById('reset-pers-select').value;
+      const np = document.getElementById('reset-new-pass').value.trim();
+      appState.passwords[targetForce] = np;
+      document.getElementById('reset-new-pass').value = '';
+      saveState(`बल संख्या ${targetForce} का पासवर्ड Admin द्वारा रीसेट किया गया।`);
+    });
+
+    document.getElementById('transfer-admin-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const targetForce = document.getElementById('transfer-admin-select').value;
+      const targetUser = appState.personnel.find(p => p.forceNo === targetForce);
+      if (!targetUser || !confirm(`क्या आप वाकई अपना Admin अधिकार ${targetUser.rank} ${targetUser.name} को ट्रांसफर करना चाहते हैं?`)) return;
+
+      appState.personnel.forEach(p => { p.role = 'USER'; });
+      targetUser.role = 'ADMIN';
+      saveState(`Admin अधिकार ${targetUser.rank} ${targetUser.name} (${targetUser.forceNo}) को ट्रांसफर किए गए।`);
+    });
+
+    function openNotificationsModal() {
+      document.getElementById('modal-title').textContent = '🔔 रियल-टाइम नोटिफिकेशन लॉग';
+      document.getElementById('modal-body').innerHTML = appState.feed.map(f => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border">
+          <span class="text-[10px] font-extrabold text-blue-800">${f.time}</span> — <span class="font-semibold">${f.text}</span>
+        </div>
+      `).join('');
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 12. PDF EXPORT & WHATSAPP SHARE (CLEAN FORMAT WITHOUT EXTRA NOTES)
+    // =========================================================================
+    function exportSectionPDF(elementId, filename) {
+      const element = document.getElementById(elementId);
+      const opt = {
+        margin: 8,
+        filename: `${filename}_${getTodayISO()}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      showToast('📄 PDF तैयार हो रही है...');
+      html2pdf().set(opt).from(element).save();
+    }
+
+    function openWhatsApp(text) {
+      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+    }
+
+    function shareDashboardWhatsApp() {
+      const p = appState.personnel;
+      const v = appState.vehicles;
+      const msg = `*GC AGT MT — DAILY REPORT (${formatDateDDMMYYYY(getTodayISO())})*\n` +
+        `👮 *Personnel:* Total ${p.length} | Present: ${p.filter(x => x.status === 'Present').length} | Leave: ${p.filter(x => x.status === 'Leave').length} | Attach Out: ${p.filter(x => x.status === 'Attach Out').length} | Attach In: ${p.filter(x => x.status === 'Attach In').length} | Course: ${p.filter(x => x.status === 'Course').length}\n` +
+        `🚛 *Vehicles:* Total ${v.length} | IN: ${v.filter(x => x.status === 'On Road / IN').length} | OUT: ${v.filter(x => x.status === 'OUT').length} | Off Road: ${v.filter(x => x.status === 'Off Road').length} | Under CBP: ${v.filter(x => x.status === 'Under CBP').length}`;
+      openWhatsApp(msg);
+    }
+
+    function shareDutyWhatsApp() {
+      const dateStr = document.getElementById('duty-date-picker').value || getTodayISO();
+      const d = appState.duties[dateStr];
+      if (!d) return;
+      const getP = (f) => appState.personnel.find(x => x.forceNo === f) || { forceNo: f, rank: '', name: '' };
+      const gc = getP(d.gc), s1 = getP(d.s1), s2 = getP(d.s2), s3 = getP(d.s3), s4 = getP(d.s4);
+      const p1 = getP(d.park1), p2 = getP(d.park2);
+
+      const msg = `*PETROL PUMP GUARD DUTY GC CRPF AGARTALA*\n*DATE: ${formatDateDDMMYYYY(dateStr)}*\n` +
+        `1. ${gc.forceNo} ${gc.rank} ${gc.name} - GUARD COMMANDER\n` +
+        `2. ${s1.forceNo} ${s1.rank} ${s1.name} - SENTRY I\n` +
+        `3. ${s2.forceNo} ${s2.rank} ${s2.name} - SENTRY II\n` +
+        `4. ${s3.forceNo} ${s3.rank} ${s3.name} - SENTRY III\n` +
+        `5. ${s4.forceNo} ${s4.rank} ${s4.name} - SENTRY IV\n` +
+        `TIME: ${d.guardTime}\n\n` +
+        `*MT PARK DUTY*\n` +
+        `1. ${p1.forceNo} ${p1.rank} ${p1.name} (18:00-20:00)\n` +
+        `2. ${p2.forceNo} ${p2.rank} ${p2.name} (20:00-04:00 & 12:00-15:00)`;
+      openWhatsApp(msg);
+    }
+
+    function shareInOutWhatsApp() {
+      const activeOuts = appState.logs.filter(l => !l.inTime);
+      const lines = activeOuts.length === 0
+        ? 'सभी वाहन MT पार्क में IN हैं।'
+        : activeOuts.map((l, i) => `${i + 1}. ${l.regNo} - ${l.driverRank} ${l.driverName} (${l.purpose}) OUT: ${l.outTime}`).join('\n');
+      openWhatsApp(`*GC AGT MT — VEHICLE MOVEMENT STATUS*\n${lines}`);
+    }
+
+    function shareVehiclesWhatsApp() {
+      const lines = appState.vehicles.map((v, i) => `${i + 1}. ${v.regNo} (${v.type}) - ${v.status}`).join('\n');
+      openWhatsApp(`*GC AGT MT — FLEET LIST*\n${lines}`);
+    }
+
+    function sharePersonnelWhatsApp() {
+      const sorted = sortPersonnelList(appState.personnel);
+      const lines = sorted.map((p, i) => `${i + 1}. ${p.forceNo} ${p.rank} ${p.name} - ${p.status}`).join('\n');
+      openWhatsApp(`*GC AGT MT — NOMINAL ROLL*\n${lines}`);
+    }
+
+    // Auto-restore active session if refreshed
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedUser = sessionStorage.getItem('GC_AGT_MT_USER');
+      if (savedUser) {
+        const found = appState.personnel.find(p => p.forceNo === savedUser);
+        if (found) {
+          currentUser = found;
+          enterApp();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
